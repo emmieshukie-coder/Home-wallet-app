@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Wallet</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0a0f1e;
+    color: #fff;
+    min-height: 100vh;
+    padding-bottom: 90px;
+    transition: background 0.3s;
+  }
+  body.light-mode {
+    background: #f5f7fa;
+    color: #1a1a;
+  }
+  .container { max-width: 480px; margin: 0 auto; padding: 20px 16px; }
+
+  .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; }
+  .logo-dot { width: 36px; height: 36px; background: linear-gradient(135deg, #3b82f6, #1e40af); border-radius: 50%; }
+  .header-icons { display: flex; gap: 16px; }
+  .icon-btn { width: 36px; height: 36px; background: #1a2235; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; transition: 0.2s; }
+  body.light-mode .icon-btn { background: #e2e8f0; }
+  .notification-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; border: 2px solid #1a2235; }
+  body.light-mode .notification-dot { border-color: #e2e8f0; }
+
+  .balance-card {
+    background: linear-gradient(135deg, #3b82f6 0%, #1e3a8a 100%);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 28px;
+    box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+  }
+  .balance-label { font-size: 13px; opacity: 0.8; margin-bottom: 8px; }
+  .balance-amount { font-size: 32px; font-weight: 700; margin-bottom: 16px; }
+  .balance-details { display: flex; justify-content: space-between; font-size: 13px; opacity: 0.9; margin-bottom: 20px; }
+  .balance-actions { display: flex; gap: 8px; background: rgba(255,255,255,0.1); border-radius: 12px; padding: 4px; }
+  .balance-actions button { flex: 1; padding: 12px; border: none; border-radius: 8px; background: transparent; color: white; font-weight: 600; cursor: pointer; transition: 0.2s; font-size: 15px; }
+  .balance-actions button.active { background: white; color: #1e3a8a; }
+
+  .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; font-size: 16px; font-weight: 600; }
+  .section-title a { color: #3b82f6; font-size: 14px; text-decoration: none; cursor: pointer; }
+
+  .quick-actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 28px; }
+  .quick-action { background: #1a2235; border-radius: 16px; padding: 16px 8px; text-align: center; cursor: pointer; transition: 0.2s; }
+  body.light-mode .quick-action { background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .quick-action:active { transform: scale(0.97); }
+  .quick-action-icon { width: 40px; height: 40px; background: #2a344a; border-radius: 12px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  body.light-mode .quick-action-icon { background: #f1f5f9; }
+  .quick-action-label { font-size: 12px; color: #cbd5e1; }
+  body.light-mode .quick-action-label { color: #475569; }
+
+  .transaction { background: #1a2235; border-radius: 16px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  body.light-mode .transaction { background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .transaction-left { display: flex; align-items: center; gap: 12px; }
+  .transaction-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  .transaction-icon.blue { background: #1e3a8a; }
+  .transaction-icon.green { background: #064e3b; }
+  .transaction-icon.red { background: #7f1d1d; }
+  .transaction-info h4 { font-size: 15px; margin-bottom: 4px; }
+  .transaction-info p { font-size: 12px; color: #94a3b8; }
+  body.light-mode .transaction-info p { color: #64748b; }
+  .transaction-amount { font-size: 15px; font-weight: 600; text-align: right; }
+  .transaction-amount.negative { color: #f87171; }
+  .transaction-amount.positive { color: #4ade80; }
+  .transaction-status { font-size: 12px; color: #94a3b8; }
+
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0a0f1e; border-top: 1px solid #1a2235; padding: 12px 0 20px; z-index: 100; transition: background 0.3s; }
+  body.light-mode .bottom-nav { background: #ffffff; border-top: 1px solid #e2e8f0; }
+  .bottom-nav-inner { max-width: 480px; margin: 0 auto; display: flex; justify-content: space-around; align-items: center; }
+  .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #64748b; font-size: 11px; cursor: pointer; padding: 8px 12px; }
+  .nav-item.active { color: #3b82f6; }
+  .nav-item-icon { font-size: 22px; }
+  .nav-add { width: 56px; height: 56px; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; color: white; margin-top: -20px; box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4); cursor: pointer; }
+  .nav-add:active { transform: scale(0.95); }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .setting-group { background: #1a2235; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  body.light-mode .setting-group { background: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #2a344a; }
+  body.light-mode .setting-item { border-bottom: 1px solid #e2e8f0; }
+  .setting-item:last-child { border-bottom: none; }
+  .setting-item-left { display: flex; align-items: center; gap: 12px; }
+  .setting-icon { width: 36px; height: 36px; background: #2a344a; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+  body.light-mode .setting-icon { background: #f1f5f9; }
+  .setting-label { font-size: 15px; font-weight: 500; }
+  .setting-sublabel { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .toggle-switch {
+    width: 48px; height: 28px; background: #2a344a; border-radius: 20px; position: relative; cursor: pointer; transition: 0.3s;
+  }
+  .toggle-switch.active { background: #3b82f6; }
+  .toggle-switch::after {
+    content: ''; position: absolute; width: 22px; height: 22px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: 0.3s;
+  }
+  .toggle-switch.active::after { left: 23px; }
+
+  .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+  .modal.active { display: flex; }
+  .modal-content { background: #1a2235; border-radius: 16px; padding: 24px; width: 100%; max-width: 360px; }
+  body.light-mode .modal-content { background: #ffffff; }
+  .modal-content h3 { margin-bottom: 16px; font-size: 18px; }
+  .modal-content input { width: 100%; padding: 14px; border-radius: 10px; border: 1px solid #2a344a; background: #0a0f1e; color: white; margin-bottom: 12px; font-size: 16px; outline: none; }
+  body.light-mode .modal-content input { background: #f1f5f9; color: #1a1a1a; border-color: #cbd5e1; }
+  .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+  .modal-buttons button { flex: 1; padding: 14px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; font-size: 15px; }
+  .btn-primary { background: #3b82f6; color: white; }
+  .btn-danger { background: #ef4444; color: white; }
+  .btn-secondary { background: #2a344a; color: white; }
+  body.light-mode .btn-secondary { background: #e2e8f0; color: #1a1a1a; }
+
+  .status { padding: 12px 16px; border-radius: 10px; margin: 12px 0; text-align: center; font-size: 14px; font-weight: 500; }
+  .status.success { background: #064e3b; color: #4ade80; border: 1px solid #065f46; }
+  .status.error { background: #7f1d1d; color: #f87171; border: 1px solid #991b1b; }
+  .status.info { background: #1e3a8a; color: #60a5fa; border: 1px solid #1e40af; }
+</style>
+</head>
+<body>
+<div class="container">
+  
+  <!-- HOME PAGE -->
+  <div class="page active" id="homePage">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-dot"></div>
+        Home Wallet
+      </div>
+      <div class="header-icons">
+        <div class="icon-btn" id="notificationBtn">🔔<div class="notification-dot" id="notifDot"></div></div>
+        <div class="icon-btn" id="profileBtn">👤</div>
+      </div>
+    </div>
+
+    <div id="statusMessage"></div>
+
+    <div class="balance-card">
+      <div class="balance-label">Available Balance</div>
+      <div class="balance-amount" id="balanceAmount">$0.00</div>
+      <div class="balance-details">
+        <div>Account Number<br><span id="accountNumber">**** **** ----</span></div>
+        <div>Expiry Date<br>08/2028</div>
+      </div>
+      <div class="balance-actions" id="balanceActions">
+        <button class="active" data-action="send">Send</button>
+        <button data-action="receive">Receive</button>
+        <button data-action="topup">Top Up</button>
+      </div>
+    </div>
+
+    <div class="section-title">Quick Actions</div>
+    <div class="quick-actions" id="quickActions">
+      <div class="quick-action" data-action="transfer"><div class="quick-action-icon">💸</div><div class="quick-action-label">Transfer</div></div>
+      <div class="quick-action" data-action="cards"><div class="quick-action-icon">💳</div><div class="quick-action-label">Cards</div></div>
+      <div class="quick-action" data-action="budget"><div class="quick-action-icon">📊</div><div class="quick-action-label">Budget</div></div>
+      <div class="quick-action" data-action="billpay"><div class="quick-action-icon">📄</div><div class="quick-action-label">Bill Pay</div></div>
+    </div>
+
+    <div class="section-title">Recent Transactions <a id="viewAllBtn">View all</a></div>
+    <div id="transactionsList"></div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="settingsPage">
+    <div class="header">
+      <div class="logo">Settings</div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-item">
+        <div class="setting-item-left">
+          <div class="setting-icon">👤</div>
+          <div>
+            <div class="setting-label">Profile</div>
+            <div class="setting-sublabel" id="profileEmail">Anonymous User</div>
+          </div>
+        </div>
+        <div>›</div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-item-left">
+          <div class="setting-icon">🆔</div>
+          <div>
+            <div class="setting-label">User ID</div>
+            <div class="setting-sublabel" id="userIdText">Loading...</div>
+          </div>
+        </div>
+        <div style="font-size: 12px; color: #3b82f6; cursor: pointer;" id="copyUserId">Copy</div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-item">
+        <div class="setting-item-left">
+          <div class="setting-icon">🌙</div>
+          <div>
+            <div class="setting-label">Dark Mode</div>
+            <div class="setting-sublabel">Toggle light/dark theme</div>
+          </div>
+        </div>
+        <div class="toggle-switch active" id="darkModeToggle"></div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-item-left">
+          <div class="setting-icon">🔔</div>
+          <div>
+            <div class="setting-label">Notifications</div>
+            <div class="setting-sublabel">Transaction alerts</div>
+          </div>
+        </div>
+        <div class="toggle-switch active" id="notificationToggle"></div>
+      </div>
+
+      <div class="setting-item">
+        <div class="setting-item-left">
+          <div class="setting-icon">🔒</div>
+          <div>
+            <div class="setting-label">Biometric Lock</div>
+            <div class="setting-sublabel">Use fingerprint to secure app</div>
+          </div>
+        </div>
+        <div class="toggle-switch" id="biometricToggle"></div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-item">
+        <div class="setting-item-left">
+          <div class="setting-icon">📱</div>
+          <div>
+            <div class="setting-label">App Version</div>
+            <div class="setting-sublabel">1.0.0 (Build 2026.05)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-item" id="logoutBtn" style="cursor: pointer;">
+        <div class="setting-item-left">
+          <div class="setting-icon" style="background: #7f1d1d;">🚪</div>
+          <div>
+            <div class="setting-label" style="color: #f87171;">Log Out</div>
+            <div class="setting-sublabel">Sign out of your account</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<div class="bottom-nav">
+  <div class="bottom-nav-inner" id="bottomNav">
+    <div class="nav-item active" data-page="home"><div class="nav-item-icon">🏠</div><div>Home</div></div>
+    <div class="nav-item" data-page="accounts"><div class="nav-item-icon">💼</div><div>Accounts</div></div>
+    <div class="nav-add" id="addBtn">+</div>
+    <div class="nav-item" data-page="history"><div class="nav-item-icon">📋</div><div>History</div></div>
+    <div class="nav-item" data-page="settings"><div class="nav-item-icon">⚙️</div><div>Settings</div></div>
+  </div>
+</div>
+
+<!-- TRANSACTION MODAL -->
+<div class="modal" id="transactionModal">
+  <div class="modal-content">
+    <h3 id="modalTitle">Send Money</h3>
+    <input type="text" id="modalRecipient" placeholder="Recipient">
+    <input type="number" id="modalAmount" placeholder="Amount" inputmode="decimal">
+    <div class="modal-buttons">
+      <button class="btn-secondary" id="modalCancel">Cancel</button>
+      <button class="btn-primary" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "YOUR_FIREBASE_API_KEY",
+    authDomain: "YOUR_FIREBASE_AUTH_DOMAIN", 
+    projectId: "YOUR_FIREBASE_PROJECT_ID",
+    storageBucket: "YOUR_FIREBASE_STORAGE_BUCKET",
+    messagingSenderId: "YOUR_FIREBASE_MESSAGING_SENDER_ID",
+    appId: "YOUR_FIREBASE_APP_ID"
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+  });
+
+  function initApp() {
+    try {
+      firebase.initializeApp(firebaseConfig);
+    } catch (e) {
+      showStatus("Firebase init failed: " + e.message, "error");
+      return;
+    }
+
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    let currentUser = null;
+    let currentBalance = 0;
+    let currentAction = 'send';
+    let notificationsEnabled = true;
+    let darkMode = true;
+
+    // Load settings from localStorage
+    darkMode = localStorage.getItem('darkMode') !== 'false';
+    notificationsEnabled = localStorage.getItem('notifications') !== 'false';
+    updateTheme();
+    updateToggle('notificationToggle', notificationsEnabled);
+
+    auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById("accountNumber").textContent = "**** **** " + user.uid.slice(-4);
+        document.getElementById("userIdText").textContent = user.uid;
+        document.getElementById("profileEmail").textContent = user.email || "Anonymous User";
+        await createUserIfNotExists();
+        await loadUserData();
+        await loadTransactions();
+      } else {
+        auth.signInAnonymously().catch(err => showStatus("Auth error: " + err.message, "error"));
+      }
+    });
+
+    async function createUserIfNotExists() {
+      const userRef = db.collection("users").doc(currentUser.uid);
+      const doc = await userRef.get();
+      if (!doc.exists) {
+        await userRef.set({ balance: 5000.00, createdAt: Date.now() });
+      }
+    }
+
+    async function loadUserData() {
+      const doc = await db.collection("users").doc(currentUser.uid).get();
+      if (doc.exists) {
+        currentBalance = doc.data().balance || 0;
+        document.getElementById("balanceAmount").textContent = "$" + currentBalance.toFixed(2);
+      }
+    }
+
+    async function loadTransactions() {
+      try {
+        const snapshot = await db.collection("transactions")
+          .where("userId", "==", currentUser.uid)
+          .orderBy("timestamp", "desc")
+          .limit(5)
+          .get();
+        
+        const list = document.getElementById("transactionsList");
+        list.innerHTML = "";
+        
+        if (snapshot.empty) {
+          list.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:30px 20px;">No transactions yet</div>';
+          return;
+        }
+
+        snapshot.forEach(doc => {
+          const tx = doc.data();
+          const isPositive = tx.type === 'credit' || tx.type === 'topup';
+          const icon = tx.type === 'credit' ? '💰' : tx.type === 'topup' ? '💳' : '🛒';
+          const iconClass = tx.type === 'credit' ? 'green' : tx.type === 'topup' ? 'blue' : 'red';
+          
+          list.innerHTML += `
+            <div class="transaction">
+              <div class="transaction-left">
+                <div class="transaction-icon ${iconClass}">${icon}</div>
+                <div class="transaction-info">
+                  <h4>${tx.recipient}</h4>
+                  <p>${new Date(tx.timestamp).toLocaleDateString()} • ${tx.type}</p>
+                </div>
+              </div>
+              <div>
+                <div class="transaction-amount ${isPositive ? 'positive' : 'negative'}">
+                  ${isPositive ? '+' : '-'}$${tx.amount.toFixed(2)}
+                </div>
+                <div class="transaction-status">Completed</div>
+              </div>
+            </div>
+          `;
+        });
+      } catch (error) {
+        showStatus("Failed to load transactions: " + error.message, "error");
+      }
+    }
+
+    function showStatus(message, type) {
+      const statusDiv = document.getElementById("statusMessage");
+      statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+      setTimeout(() => { statusDiv.innerHTML = ""; }, 4000);
+    }
+
+    function updateTheme() {
+      document.body.classList.toggle('light-mode', !darkMode);
+      updateToggle('darkModeToggle', darkMode);
+    }
+
+    function updateToggle(id, state) {
+      document.getElementById(id).classList.toggle('active', state);
+    }
+
+    // PAGE NAVIGATION
+    document.getElementById('bottomNav').addEventListener('click', (e) => {
+      const btn = e.target.closest('.nav-item');
+      if (!btn) return;
+      
+      const page = btn.dataset.page;
+      if (page === 'accounts' || page === 'history') {
+        showStatus(page.charAt(0).toUpperCase() + page.slice(1) + ' page coming soon', "info");
+        return;
+      }
+
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(page + 'Page').classList.add('active');
+    });
+
+    // MODAL CONTROLS
+    const modal = document.getElementById("transactionModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalRecipient = document.getElementById("modalRecipient");
+    const modalAmount = document.getElementById("modalAmount");
+
+    function openModal(action) {
+      currentAction = action;
+      modalTitle.textContent = action.charAt(0).toUpperCase() + action.slice(1) + ' Money';
+      modalRecipient.placeholder = action === 'topup' ? 'Payment Source' : 'Recipient Name';
+      modal.classList.add('active');
+      setTimeout(() => modalAmount.focus(), 100);
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+      modalAmount.value = "";
+      modalRecipient.value = "";
+    }
+
+    document.getElementById('balanceActions').addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      document.querySelectorAll('#balanceActions button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      openModal(btn.dataset.action);
+    });
+
+    document.getElementById('quickActions').addEventListener('click', (e) => {
+      const btn = e.target.closest('.quick-action');
+      if (!btn) return;
+      showStatus(btn.dataset.action.charAt(0).toUpperCase() + btn.dataset.action.slice(1) + ' feature coming soon', "info");
+    });
+
+    document.getElementById('addBtn').addEventListener('click', () => openModal('send'));
+
+    document.getElementById('modalCancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.getElementById('modalConfirm').addEventListener('click', async () => {
+      const amount = parseFloat(modalAmount.value);
+      const recipient = modalRecipient.value.trim();
+      
+      if (!amount || amount <= 0) {
+        showStatus("Please enter a valid amount", "error");
+        return;
+      }
+      if (!recipient) {
+        showStatus("Please enter a recipient", "error");
+        return;
+      }
+      if (currentAction === 'send' && amount > currentBalance) {
+        showStatus("Insufficient balance", "error");
+        return;
+      }
+
+      try {
+        const newBalance = currentAction === 'topup' ? currentBalance + amount : currentBalance - amount;
+        const txType = currentAction === 'topup' ? 'topup' : currentAction === 'receive' ? 'credit' : 'debit';
+
+        await db.collection("users").doc(currentUser.uid).update({ balance: newBalance });
+        await db.collection("transactions").add({
+          userId: currentUser.uid,
+          type: txType,
+          amount: amount,
+          recipient: recipient,
+          timestamp: Date.now()
+        });
+
+        currentBalance = newBalance;
+        document.getElementById("balanceAmount").textContent = "$" + currentBalance.toFixed(2);
+        await loadTransactions();
+        showStatus(`${currentAction.charAt(0).toUpperCase() + currentAction.slice(1)} successful!`, "success");
+        
+        if (notificationsEnabled) {
+          document.getElementById("notifDot").style.display = "block";
+        }
+        closeModal();
+      } catch (error) {
+        showStatus("Transaction failed: " + error.message, "error");
+      }
+    });
+
+    // SETTINGS TOGGLES
+    document.getElementById('darkModeToggle').addEventListener('click', () => {
+      darkMode = !darkMode;
+      localStorage.setItem('darkMode', darkMode);
+      updateTheme();
+      showStatus(darkMode ? "Dark mode enabled" : "Light mode enabled", "success");
+    });
+
+    document.getElementById('notificationToggle').addEventListener('click', () => {
+      notificationsEnabled = !notificationsEnabled;
+      localStorage.setItem('notifications', notificationsEnabled);
+      updateToggle('notificationToggle', notificationsEnabled);
+      document.getElementById("notifDot").style.display = notificationsEnabled ? "block" : "none";
+      showStatus(notificationsEnabled ? "Notifications enabled" : "Notifications disabled", "success");
+    });
+
+    document.getElementById('biometricToggle').addEventListener('click', () => {
+      const toggle = document.getElementById('biometricToggle');
+      toggle.classList.toggle('active');
+      showStatus(toggle.classList.contains('active') ? "Biometric lock enabled" : "Biometric lock disabled", "info");
+    });
+
+    // COPY USER ID
+    document.getElementById('copyUserId').addEventListener('click', () => {
+      navigator.clipboard.writeText(currentUser.uid);
+      showStatus("User ID copied to clipboard", "success");
+    });
+
+    // LOGOUT
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await auth.signOut();
+      showStatus("Logged out successfully", "success");
+      setTimeout(() => window.location.reload(), 1000);
+    });
+
+    // NOTIFICATION BELL
+    document.getElementById('notificationBtn').addEventListener('click', () => {
+      document.getElementById("notifDot").style.display = "none";
+      showStatus("No new notifications", "info");
+    });
+  }
+</script>
+</body>
+  </html>
